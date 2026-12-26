@@ -1,117 +1,152 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { portfolioData } from "@/data/portfolio";
+import { useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { allSkills, skillGroups } from "@/data/portfolio";
+import { useReducedMotionPref } from "@/hooks/useReducedMotion";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
 
 export default function Expertise() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeGroup, setActiveGroup] = useState<string>("all");
+  const reducedMotion = useReducedMotionPref();
 
-  useGSAP(() => {
-    if (!containerRef.current) return;
-    
-    const rows = containerRef.current.querySelectorAll(".expertise-row");
-    
-    gsap.fromTo(rows, 
-      { opacity: 0, y: 30 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        stagger: 0.1,
+  useGSAP(
+    () => {
+      if (reducedMotion || !sectionRef.current) return;
+
+      gsap.from(".skill-reveal", {
+        y: 26,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.05,
         ease: "power3.out",
         scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 70%",
-        }
-      }
-    );
-  }, { scope: containerRef });
+          trigger: sectionRef.current,
+          start: "top 78%",
+          once: true,
+        },
+      });
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] }
+  );
+
+  const visibleSkills =
+    activeGroup === "all"
+      ? allSkills
+      : skillGroups.find((g) => g.id === activeGroup)?.skills ?? [];
 
   return (
-    <section id="expertise" ref={containerRef} className="relative min-h-[70vh] w-full bg-brand-black text-brand-cream py-32 px-4 md:px-12 overflow-hidden border-t border-brand-cream/10 z-30">
-      <div className="max-w-[1400px] mx-auto w-full relative z-10">
-        
-        <div className="mb-20 md:mb-32">
-          <h2 className="font-display text-[clamp(70px,12vw,220px)] leading-[0.8] tracking-[-0.03em] uppercase opacity-90 max-w-2xl">
-            MY<br/>EXPERTISE
-          </h2>
+    <section
+      id="expertise"
+      ref={sectionRef}
+      className="relative z-20 w-full border-t border-ivory/10 bg-charcoal-soft py-24 md:py-36 overflow-x-clip"
+    >
+      <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+        <div className="mb-14 md:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-8 border-b border-ivory/12 pb-8">
+          <div className="skill-reveal flex flex-col gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">
+              05 / Technical Expertise
+            </span>
+            <h2 className="font-display text-[clamp(2.4rem,6vw,5rem)] font-semibold uppercase leading-[0.9] tracking-[-0.04em] text-ivory">
+              Stack{" "}
+              <span className="font-serif italic font-normal lowercase text-sage">
+                &amp;
+              </span>{" "}
+              capabilities.
+            </h2>
+          </div>
+
+          {/* Domain Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label="Filter technologies by domain"
+            className="skill-reveal flex flex-wrap gap-2"
+          >
+            {[
+              { id: "all", label: "All (14)" },
+              ...skillGroups.map((g) => ({ id: g.id, label: g.name })),
+            ].map((tab) => {
+              const isActive = activeGroup === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveGroup(tab.id)}
+                  className={`border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors duration-200 ${
+                    isActive
+                      ? "border-sage bg-sage-deep text-sage"
+                      : "border-ivory/15 text-ivory-muted hover:border-ivory/35 hover:text-ivory"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex flex-col border-t border-brand-cream/10">
-          {portfolioData.expertise.map((item, index) => (
-            <div 
-              key={item.id}
-              className="expertise-row group relative border-b border-brand-cream/10 py-6 md:py-10 interactable cursor-pointer opacity-0"
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
+        {/* Interactive Skill Grid — no fake percentages or progress bars */}
+        <div className="skill-reveal mb-16 flex flex-wrap gap-3 md:gap-4">
+          {allSkills.map((skill) => {
+            const isHighlighted = (visibleSkills as readonly string[]).includes(skill);
+            return (
+              <motion.span
+                key={skill}
+                layout={!reducedMotion}
+                animate={{
+                  opacity: isHighlighted ? 1 : 0.22,
+                  scale: isHighlighted ? 1 : 0.96,
+                }}
+                transition={{ duration: 0.25 }}
+                className={`inline-flex items-center gap-3 border px-5 py-3.5 md:px-7 md:py-4 font-display text-xl md:text-3xl font-medium tracking-[-0.025em] transition-colors duration-300 ${
+                  isHighlighted
+                    ? "border-ivory/18 bg-charcoal text-ivory hover:border-sage hover:text-sage"
+                    : "border-ivory/8 bg-transparent text-ivory-muted"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isHighlighted ? "bg-sage" : "bg-ivory/20"
+                  }`}
+                />
+                {skill}
+              </motion.span>
+            );
+          })}
+        </div>
+
+        {/* Domain Summary Rows */}
+        <div className="skill-reveal grid grid-cols-1 md:grid-cols-3 border-t border-ivory/12 divide-y md:divide-y-0 md:divide-x divide-ivory/12">
+          {skillGroups.map((group, idx) => (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() =>
+                setActiveGroup((prev) => (prev === group.id ? "all" : group.id))
+              }
+              className={`group p-6 md:p-8 text-left flex flex-col gap-3 transition-colors duration-200 ${
+                activeGroup === group.id ? "bg-sage-deep/60" : "hover:bg-ivory/[0.02]"
+              }`}
             >
-              {/* Background fill on hover (Inversion) */}
-              <AnimatePresence>
-                {hoveredIndex === index && (
-                  <motion.div 
-                    initial={{ scaleY: 0 }}
-                    animate={{ scaleY: 1 }}
-                    exit={{ scaleY: 0 }}
-                    transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-                    className="absolute inset-0 bg-brand-cream origin-bottom -z-10"
-                  />
-                )}
-              </AnimatePresence>
-
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-0 relative z-10 px-2 md:px-6 transition-colors duration-300"
-                   style={{ color: hoveredIndex === index ? 'var(--brand-black)' : 'var(--brand-cream)' }}>
-                
-                <div className="flex items-start md:items-center gap-6 md:gap-16 w-full md:w-auto">
-                  <span className="font-mono text-[9px] md:text-[10px] tracking-widest mt-2 md:mt-0 opacity-50 group-hover:opacity-100 transition-opacity">
-                    {item.id}
-                  </span>
-                  
-                  <motion.h3 
-                    className="font-display text-4xl md:text-7xl tracking-[-0.02em] uppercase"
-                    animate={{ x: hoveredIndex === index ? 20 : 0 }}
-                    transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
-                  >
-                    {item.title}
-                  </motion.h3>
-                </div>
-
-                <div className="flex items-center justify-between md:justify-end w-full md:w-auto md:gap-20">
-                  <motion.div 
-                    initial={{ opacity: 0.5, height: "auto" }}
-                    animate={{ 
-                      opacity: hoveredIndex === index ? 1 : 0.5, 
-                      y: hoveredIndex === index ? 0 : 4
-                    }}
-                    className="flex flex-col"
-                  >
-                    {item.details.split(' / ').map((tech, i) => (
-                      <span key={i} className="font-mono text-[10px] md:text-[11px] tracking-widest uppercase text-left md:text-right leading-relaxed">
-                        {tech}
-                      </span>
-                    ))}
-                  </motion.div>
-                  
-                  {/* Arrow Indicator */}
-                  <motion.div
-                    animate={{ 
-                      rotate: hoveredIndex === index ? 45 : 0,
-                      scale: hoveredIndex === index ? 1.2 : 1
-                    }}
-                    transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
-                    className="hidden md:flex items-center justify-center w-12 h-12 rounded-full border border-current opacity-30 group-hover:opacity-100 transition-opacity"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M1 13L13 1M13 1H4M13 1V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" strokeLinejoin="miter"/>
-                    </svg>
-                  </motion.div>
-                </div>
-              </div>
-            </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage">
+                0{idx + 1} / {group.name}
+              </span>
+              <p className="text-sm md:text-base font-light text-ivory/80 leading-relaxed">
+                {group.note}
+              </p>
+              <span className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-muted">
+                {group.skills.join(" · ")}
+              </span>
+            </button>
           ))}
         </div>
       </div>

@@ -1,139 +1,173 @@
 "use client";
 
 import { useRef } from "react";
-import { portfolioData } from "@/data/portfolio";
-import Image from "next/image";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { aboutData } from "@/data/portfolio";
+import { useReducedMotionPref } from "@/hooks/useReducedMotion";
+import PortraitFrame from "./PortraitFrame";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
 
 export default function About() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  const imgWrapperRef = useRef<HTMLDivElement>(null);
-  const imgInnerRef = useRef<HTMLDivElement>(null);
-  const textColRef = useRef<HTMLDivElement>(null);
-  const wordsRef = useRef<HTMLHeadingElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const imgRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotionPref();
 
-  useGSAP(() => {
-    if (!containerRef.current) return;
+  useGSAP(
+    () => {
+      if (reducedMotion || !sectionRef.current) return;
 
-    // Portrait parallax and text parallax
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: true,
-      }
-    });
+      gsap.from(".about-reveal", {
+        y: 36,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 75%",
+          once: true,
+        },
+      });
 
-    if (imgWrapperRef.current) {
-      tl.fromTo(imgWrapperRef.current, { y: 150 }, { y: -150 }, 0);
-    }
-    if (imgInnerRef.current) {
-      tl.fromTo(imgInnerRef.current, { scale: 1.1 }, { scale: 1 }, 0);
-    }
-    if (textColRef.current) {
-      tl.fromTo(textColRef.current, { y: -50 }, { y: 50 }, 0);
-    }
-
-    // Title reveal animation (replaces Framer Motion whileInView)
-    if (wordsRef.current) {
-      const chars = wordsRef.current.querySelectorAll(".about-word");
-      gsap.fromTo(chars, 
-        { y: "100%" }, 
-        {
-          y: "0%",
-          duration: 0.8,
-          stagger: 0.05,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 70%",
+      if (imgRef.current) {
+        gsap.fromTo(
+          imgRef.current,
+          { y: 28 },
+          {
+            y: -28,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.5,
+            },
           }
-        }
-      );
-    }
-
-  }, { scope: containerRef });
-
-  const words = portfolioData.personal.aboutStatement.split(" ");
+        );
+      }
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] }
+  );
 
   return (
-    <section 
-      id="about" 
-      ref={containerRef}
-      className="relative min-h-screen w-full bg-brand-black text-brand-cream py-32 px-4 md:px-12 flex flex-col justify-center overflow-hidden z-20"
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative z-10 w-full border-t border-ivory/10 bg-charcoal py-24 md:py-36 overflow-x-clip"
     >
-      <div className="noise-bg absolute inset-0 mix-blend-overlay"></div>
-      
-      <div className="max-w-[1400px] mx-auto w-full relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16">
-        
-        {/* Top Text Section */}
-        <div className="md:col-span-12 mb-10 md:mb-16">
-          <span className="font-mono text-[11px] md:text-[13px] tracking-widest uppercase text-brand-muted mb-8 block">
-            ABOUT ME
-          </span>
-          <h2 ref={wordsRef} className="font-display text-[clamp(70px,12vw,220px)] tracking-[-0.02em] leading-[0.85] uppercase max-w-6xl">
-            {words.map((word, i) => (
-              <span key={i} className="inline-block overflow-hidden mr-2 md:mr-4">
-                <span className="about-word inline-block translate-y-full">
-                  {word}&nbsp;
-                </span>
-              </span>
-            ))}
-          </h2>
-        </div>
-
-        {/* Info & Portrait Section */}
-        <div ref={textColRef} className="md:col-span-4 md:col-start-2 flex flex-col justify-end gap-16 order-2 md:order-1 pt-10 md:pt-0">
-          <p className="text-base md:text-xl font-light leading-relaxed text-brand-cream/90 max-w-sm">
-            {portfolioData.personal.aboutDescription}
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <span className="font-mono text-[9px] tracking-widest uppercase text-brand-muted border-b border-brand-cream/20 pb-2 mb-2 inline-block max-w-[150px]">
-              FOCUS
+      <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+        {/* Section Header */}
+        <div className="mb-14 md:mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-ivory/10 pb-8">
+          <div className="about-reveal flex flex-col gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">
+              01 / About
             </span>
-            {portfolioData.personal.focus?.map((item, i) => (
-              <span key={i} className="font-mono text-[11px] uppercase tracking-wider text-brand-cream/80">
-                {item}
-              </span>
-            ))}
+            <h2 className="font-display text-[clamp(2.5rem,6vw,5.25rem)] font-semibold uppercase leading-[0.92] tracking-[-0.04em] text-ivory">
+              Engineering{" "}
+              <span className="font-serif italic font-normal lowercase text-sage tracking-[-0.01em]">
+                meets
+              </span>{" "}
+              entrepreneurship.
+            </h2>
           </div>
+          <p className="about-reveal font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-muted md:text-right">
+            Product Thinking · Code · Business
+          </p>
         </div>
 
-        {/* Large Editorial Portrait */}
-        <div className="md:col-span-6 md:col-start-7 relative order-1 md:order-2">
-          <div className="relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden grayscale contrast-125 interactable group">
-            
-            {/* Parallax Container inside clipping viewport */}
-            <div 
-              ref={imgWrapperRef}
-              className="absolute inset-[-15%] w-[130%] h-[130%]"
-            >
-              <div className="absolute inset-0 bg-brand-black/10 group-hover:bg-transparent transition-all duration-700 z-10 mix-blend-multiply"></div>
-              {/* Adding heavy noise over image for editorial feel */}
-              <div className="noise-bg absolute inset-0 mix-blend-overlay z-20 opacity-60 pointer-events-none"></div>
-              
-              <div ref={imgInnerRef} className="w-full h-full origin-bottom">
-                <Image 
-                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1974&auto=format&fit=crop" 
-                  alt="Portrait"
-                  width={1200}
-                  height={1600}
-                  className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-[1.5s] ease-out filter brightness-90"
-                />
+        {/* Main Editorial Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Portrait Column */}
+          <div className="lg:col-span-5">
+            <div ref={imgRef} className="about-reveal">
+              <PortraitFrame
+                className="aspect-[4/5] w-full"
+                label="RUDRAPRATAP S. RATHORE"
+                sublabel="UPES · 2024–2028"
+              />
+              <div className="mt-4 flex items-center justify-between border-t border-ivory/10 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory-muted">
+                <span>B.Tech CSE · Graphics &amp; Gaming</span>
+                <span className="text-sage">Dehradun</span>
               </div>
             </div>
-            
-            {/* Editorial accents */}
-            <div className="absolute top-4 left-4 z-30 font-mono text-[8px] text-brand-cream tracking-widest opacity-50 mix-blend-difference pointer-events-none">IMG_001</div>
-            <div className="absolute bottom-4 right-4 z-30 font-mono text-[8px] text-brand-cream tracking-widest opacity-50 mix-blend-difference pointer-events-none">35MM</div>
+          </div>
+
+          {/* Copy + Education + Roles Column */}
+          <div className="lg:col-span-7 flex flex-col gap-12">
+            <div className="about-reveal flex flex-col gap-5">
+              {aboutData.paragraphs.map((text, idx) => (
+                <p
+                  key={idx}
+                  className={
+                    idx === 0
+                      ? "font-display text-2xl md:text-4xl font-medium leading-[1.18] tracking-[-0.025em] text-ivory"
+                      : "text-base md:text-lg font-light leading-relaxed text-ivory/80 max-w-2xl"
+                  }
+                >
+                  {text}
+                </p>
+              ))}
+            </div>
+
+            {/* Education Block */}
+            <div className="about-reveal border-y border-ivory/12 py-8 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+              <span className="sm:col-span-3 font-mono text-[10px] uppercase tracking-[0.22em] text-sage">
+                Education
+              </span>
+              <div className="sm:col-span-9 flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-xl md:text-2xl font-medium text-ivory">
+                    {aboutData.education.institution}
+                  </h3>
+                  <span className="font-mono text-xs tracking-[0.16em] text-ivory-muted">
+                    {aboutData.education.period}
+                  </span>
+                </div>
+                <p className="text-sm md:text-base text-ivory/85">
+                  {aboutData.education.degree} — {aboutData.education.specialization}
+                </p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory-muted">
+                  {aboutData.education.minor}
+                </p>
+              </div>
+            </div>
+
+            {/* Experience Snapshot */}
+            <div className="about-reveal flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-sage">
+                  Roles &amp; Experience
+                </span>
+                <a
+                  href="#timeline"
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-ivory-muted hover:text-sage transition-colors"
+                >
+                  View full timeline ↓
+                </a>
+              </div>
+              <div className="divide-y divide-ivory/10 border-t border-b border-ivory/10">
+                {aboutData.experienceSummary.map((item) => (
+                  <div
+                    key={`${item.org}-${item.role}`}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-3.5 transition-colors hover:bg-ivory/[0.025] px-1"
+                  >
+                    <span className="font-medium text-sm md:text-base text-ivory">
+                      {item.org}
+                    </span>
+                    <span className="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.16em] text-ivory-muted">
+                      {item.role}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-
       </div>
     </section>
   );

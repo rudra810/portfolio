@@ -1,147 +1,129 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
+import { useReducedMotionPref } from "@/hooks/useReducedMotion";
+
+const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+
+function subscribePointer(callback: () => void) {
+  const mql = window.matchMedia(FINE_POINTER_QUERY);
+  mql.addEventListener("change", callback);
+  return () => mql.removeEventListener("change", callback);
+}
+
+function getPointerSnapshot() {
+  return window.matchMedia(FINE_POINTER_QUERY).matches;
+}
+
+function getServerPointerSnapshot() {
+  return false;
+}
+
+type CursorVariant = "default" | "link" | "view" | "explore";
 
 export default function CustomCursor() {
-  const [cursorState, setCursorState] = useState<"default" | "hover" | "view" | "open">("default");
-  const [isVisible, setIsVisible] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const hasFinePointer = useSyncExternalStore(
+    subscribePointer,
+    getPointerSnapshot,
+    getServerPointerSnapshot
+  );
+  const reducedMotion = useReducedMotionPref();
+  const [variant, setVariant] = useState<CursorVariant>("default");
+  const [visible, setVisible] = useState(false);
 
-  // Use MotionValues for high-performance mouse tracking without React re-renders
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  
-  // Smooth the mouse movement
-  const springX = useSpring(mouseX, { damping: 25, stiffness: 300, mass: 0.5 });
-  const springY = useSpring(mouseY, { damping: 25, stiffness: 300, mass: 0.5 });
+  const mouseX = useMotionValue(-100);
+  const mouseY = useMotionValue(-100);
+
+  const springX = useSpring(mouseX, { damping: 28, stiffness: 360, mass: 0.4 });
+  const springY = useSpring(mouseY, { damping: 28, stiffness: 360, mass: 0.4 });
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsTouchDevice(window.matchMedia("(hover: none) and (pointer: coarse)").matches);
-    }
-    
-    if (isTouchDevice) return;
+    if (!hasFinePointer || reducedMotion) return;
 
-    const updateMousePosition = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
-    };
+      setVisible(true);
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+      const target = e.target as HTMLElement | null;
+      if (!target) {
+        setVariant("default");
+        return;
+      }
 
-    const handleHoverStart = (e: Event) => {
-      const target = e.currentTarget as HTMLElement;
-      if (target.classList.contains('project-card')) {
-        setCursorState('view');
-      } else if (target.classList.contains('cta-button')) {
-        setCursorState('open');
+      const cursorZone = target.closest<HTMLElement>("[data-cursor]");
+      if (cursorZone) {
+        const mode = cursorZone.dataset.cursor as CursorVariant;
+        setVariant(mode === "view" || mode === "explore" || mode === "link" ? mode : "link");
+      } else if (target.closest("a, button, [role='button'], input, textarea, select")) {
+        setVariant("link");
       } else {
-        setCursorState('hover');
+        setVariant("default");
       }
     };
-    
-    const handleHoverEnd = () => {
-      setCursorState('default');
-    };
 
-    window.addEventListener("mousemove", updateMousePosition);
-    window.addEventListener("mouseleave", handleMouseLeave);
-    window.addEventListener("mouseenter", handleMouseEnter);
+    const onLeave = () => setVisible(false);
 
-    const attachHoverListeners = () => {
-      const interactables = document.querySelectorAll(
-        "a, button, input, textarea, select, .interactable, .project-card, .cta-button"
-      );
-      interactables.forEach((el) => {
-        el.addEventListener("mouseenter", handleHoverStart);
-        el.addEventListener("mouseleave", handleHoverEnd);
-      });
-    };
-
-    // Use MutationObserver for robust listener attachment rather than simple timeout
-    const observer = new MutationObserver(() => {
-      attachHoverListeners();
-    });
-    
-    observer.observe(document.body, { childList: true, subtree: true });
-    attachHoverListeners(); // Initial attachment
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("mousemove", updateMousePosition);
-      window.removeEventListener("mouseleave", handleMouseLeave);
-      window.removeEventListener("mouseenter", handleMouseEnter);
-
-      const interactables = document.querySelectorAll(
-        "a, button, input, textarea, select, .interactable, .project-card, .cta-button"
-      );
-      interactables.forEach((el) => {
-        el.removeEventListener("mouseenter", handleHoverStart);
-        el.removeEventListener("mouseleave", handleHoverEnd);
-      });
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeave);
     };
-  }, [isVisible, isTouchDevice, mouseX, mouseY]);
+  }, [hasFinePointer, reducedMotion, mouseX, mouseY]);
 
-  if (isTouchDevice) {
-    return null;
-  }
+  if (!hasFinePointer || reducedMotion) return null;
 
-  // Size mapping based on state to manually offset x/y since we can't use variants seamlessly with motion values
-  const sizes = {
-    default: 8,
-    hover: 24,
-    view: 80,
-    open: 80
+  const sizeMap: Record<CursorVariant, number> = {
+    default: 10,
+    link: 34,
+    view: 76,
+    explore: 82,
   };
-  
-  const currentSize = sizes[cursorState];
+
+  const size = sizeMap[variant];
+  const label = variant === "view" ? "VIEW" : variant === "explore" ? "OPEN" : null;
 
   return (
-    <>
-      <motion.div
-        className="custom-cursor fixed top-0 left-0 rounded-full pointer-events-none z-[9999] flex items-center justify-center text-brand-black overflow-hidden shadow-xl"
-        style={{
-          x: springX,
-          y: springY,
-          translateX: "-50%",
-          translateY: "-50%",
-          width: currentSize,
-          height: currentSize,
-          backgroundColor: cursorState === 'open' ? 'var(--brand-accent)' : (cursorState === 'hover' ? 'transparent' : 'var(--brand-cream)'),
-          border: cursorState === 'hover' ? '1px solid var(--brand-cream)' : 'none',
-          mixBlendMode: (cursorState === 'view' || cursorState === 'open') ? 'normal' : 'difference',
-          opacity: isVisible ? 1 : 0
-        }}
-        transition={{ type: "tween", ease: "backOut", duration: 0.15 }} // Fallback transition for size changes
-      >
-        <AnimatePresence mode="wait">
-          {cursorState === 'view' && (
-            <motion.span 
-              key="view"
-              initial={{ opacity: 0, y: 10 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              exit={{ opacity: 0, y: -10 }}
-              className="text-[10px] font-mono tracking-widest font-bold block"
-            >
-              VIEW
-            </motion.span>
-          )}
-          {cursorState === 'open' && (
-            <motion.span 
-              key="open"
-              initial={{ opacity: 0, y: 10 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              exit={{ opacity: 0, y: -10 }}
-              className="text-[10px] font-mono tracking-widest font-bold block text-brand-white"
-            >
-              OPEN
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </>
+    <motion.div
+      aria-hidden="true"
+      className="fixed top-0 left-0 z-[110] pointer-events-none flex items-center justify-center rounded-full"
+      style={{
+        x: springX,
+        y: springY,
+        translateX: "-50%",
+        translateY: "-50%",
+        opacity: visible ? 1 : 0,
+      }}
+      animate={{
+        width: size,
+        height: size,
+        backgroundColor: label
+          ? "rgba(143, 163, 139, 0.94)"
+          : variant === "link"
+            ? "rgba(242, 237, 228, 0.1)"
+            : "rgba(242, 237, 228, 0.9)",
+        borderColor: variant === "link" ? "rgba(143, 163, 139, 0.9)" : "transparent",
+        borderWidth: variant === "link" ? 1 : 0,
+      }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <AnimatePresence mode="wait">
+        {label && (
+          <motion.span
+            key={label}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.14 }}
+            className="font-mono text-[10px] font-semibold tracking-[0.18em] text-charcoal"
+          >
+            {label}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
