@@ -60,7 +60,7 @@ export default function Timeline() {
       ref={sectionRef}
       className="relative z-20 w-full border-t border-ivory/10 bg-charcoal py-24 md:py-36 overflow-x-clip"
     >
-      <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+      <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] px-4 sm:px-6 md:px-10 lg:px-14">
         <div className="mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-ivory/12 pb-8">
           <div className="flex flex-col gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">

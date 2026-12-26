@@ -48,7 +48,7 @@ export default function Expertise() {
       ref={sectionRef}
       className="relative z-20 w-full border-t border-ivory/10 bg-charcoal-soft py-24 md:py-36 overflow-x-clip"
     >
-      <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+      <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] px-4 sm:px-6 md:px-10 lg:px-14">
         <div className="mb-14 md:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-8 border-b border-ivory/12 pb-8">
           <div className="skill-reveal flex flex-col gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">

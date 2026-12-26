@@ -1,3 +1,12 @@
+export interface ProjectScreenshot {
+  src: string;
+  alt: string;
+  label: string;
+  caption: string;
+  width: number;
+  height: number;
+}
+
 export const siteConfig = {
   name: "Rudrapratap Singh Rathore",
   shortName: "RSR",
@@ -10,9 +19,10 @@ export const siteConfig = {
   email: "rathorerudra7877@gmail.com",
   phone: "+91 7877504554",
   phoneHref: "tel:+917877504554",
-  portraitPath: "/images/rudra.jpg",
+  portraitPath: "/images/photo.png",
+  portraitWidth: 240,
+  portraitHeight: 322,
   resumePath: "/resume",
-  resumePdfPath: "/resume.pdf",
   links: {
     linkedin:
       "https://www.linkedin.com/in/rudrapratap-singh-rathore-930060205/",
@@ -79,6 +89,28 @@ export const vahanData = {
   url: siteConfig.links.theVahan,
   intro:
     "The Vahan is a fleet management and GPS telematics SaaS platform designed for trucking and logistics businesses — unifying live vehicle visibility, driver workflows, trip dispatch, and expense operations in one multi-tenant system.",
+  screenshots: [
+    {
+      src: "/images/projects/the-vahan.png",
+      alt: "The Vahan live public landing page showing Fleet Intelligence messaging and highway truck imagery",
+      label: "Public Platform",
+      caption:
+        "Live landing page of The Vahan (fleetgaurd-delta.vercel.app) — Fleet Intelligence platform positioning.",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/the-vahan-dashboard.png",
+      alt: "The Vahan fleet operator sign-in and onboarding portal with password and OTP options",
+      label: "Fleet Portal Sign-In",
+      caption:
+        "Live multi-tenant fleet operator sign-in with Password/OTP auth and Starter, Growth, and Pro onboarding flow.",
+      width: 1440,
+      height: 900,
+    },
+  ] as ProjectScreenshot[],
+  screenshotNote:
+    "Captured directly from the live production deployment. Internal authenticated fleet dashboard, live GPS map, and mobile app screens sit behind operator login.",
   responsibilities: [
     "Leading product architecture and technical execution across web, backend, and mobile applications.",
     "Designing multi-tenant SaaS data models, REST API contracts, and GPS telematics integration pipelines.",
@@ -246,6 +278,26 @@ export const aavoraData = {
     "Aavora Global is an international furniture sourcing and export brokerage venture connecting Indian furniture manufacturers with international buyers.",
   businessModel:
     "Operating as an export brokerage and trade intermediary, Aavora Global bridges Indian artisanal manufacturing workshops with global B2B buyers — aligning product curation, supplier coordination, brand presentation, and buyer outreach.",
+  screenshots: [
+    {
+      src: "/images/projects/aavora-global.png",
+      alt: "Aavora Global live homepage displaying Furniture and Artisanal Sourcing from India",
+      label: "Live Homepage",
+      caption:
+        "Actual homepage of aavoraglobal.in presenting curated furniture and artisanal sourcing from India.",
+      width: 1440,
+      height: 900,
+    },
+    {
+      src: "/images/projects/aavora-collections.png",
+      alt: "Aavora Global collections page showing Bone Inlay, Mother of Pearl, Statement Handicrafts, and Designer Furniture",
+      label: "Collections Page",
+      caption:
+        "Live collections catalogue on aavoraglobal.in showcasing Bone Inlay, Mother of Pearl, Statement Handicrafts, and Designer Furniture.",
+      width: 1440,
+      height: 900,
+    },
+  ] as ProjectScreenshot[],
   responsibilities: [
     "International B2B business development and buyer outreach strategy.",
     "Supplier identification and manufacturer coordination in India.",
@@ -263,20 +315,14 @@ export const aavoraData = {
       title: "Luxury Furniture",
       subtitle: "Heirloom Craft & Statement Pieces",
       description:
-        "Sculptural solid-wood and brass-accented silhouettes crafted for discerning residential and hospitality interiors.",
-      image:
-        "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1200&q=80",
-      imageAlt: "Warm minimalist luxury living room interior with crafted wood furniture",
+        "Sculptural solid-wood and statement handicraft pieces crafted for residential and hospitality interiors.",
     },
     {
       id: "designer",
       title: "Designer Furniture",
       subtitle: "Contemporary Architectural Forms",
       description:
-        "Clean-lined contemporary pieces balancing tactile natural timber, stone textures, and thoughtful proportions.",
-      image:
-        "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80",
-      imageAlt: "Contemporary designer living space with refined sofa and natural accents",
+        "Clean-lined contemporary silhouettes balancing tactile natural timber, stone textures, and thoughtful proportions.",
     },
     {
       id: "bone-inlay",
@@ -284,9 +330,6 @@ export const aavoraData = {
       subtitle: "Rajasthani Hand-Inlaid Surfaces",
       description:
         "Intricate geometric and botanical surface craft celebrating generations of Rajasthani artisanal heritage.",
-      image:
-        "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=80",
-      imageAlt: "Editorial interior featuring detailed handcrafted cabinet and warm stone tones",
     },
     {
       id: "mother-of-pearl",
@@ -294,9 +337,6 @@ export const aavoraData = {
       subtitle: "Luminous Iridescent Detailing",
       description:
         "Delicate hand-cut shell inlay furniture designed as understated focal points in refined global spaces.",
-      image:
-        "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
-      imageAlt: "Bright architectural interior highlighting refined textures and artisanal surfaces",
     },
   ],
 } as const;
@@ -318,10 +358,13 @@ export interface OtherProject {
   id: string;
   title: string;
   category: string;
+  role: string;
   description: string;
+  features: string[];
   technologies: string[];
   url?: string;
   statusNote?: string;
+  screenshot?: ProjectScreenshot;
 }
 
 export const otherProjects: OtherProject[] = [
@@ -329,28 +372,63 @@ export const otherProjects: OtherProject[] = [
     id: "01",
     title: "Typography Book",
     category: "Interactive Web Experience",
+    role: "Creator & Frontend Developer",
     description:
-      "An editorial, typography-focused web experience exploring typographic hierarchy, grid discipline, and expressive font rhythm in the browser.",
+      "An editorial, interactive bookshelf experience introducing typography principles, grid systems, visual hierarchy, composition, and rhythm.",
+    features: [
+      "Interactive bookshelf entry scene",
+      "Editorial layout focused on typographic craft",
+      "Responsive web presentation",
+    ],
     technologies: ["Next.js", "TypeScript", "Typography", "Frontend"],
     url: "https://typograhphy-book-website.vercel.app/",
+    screenshot: {
+      src: "/images/projects/typography-book.png",
+      alt: "Typography Book live screenshot showing an illuminated shelf of typography design books",
+      label: "Typography Book",
+      caption:
+        "Live interactive landing screen of Typography Book (typograhphy-book-website.vercel.app).",
+      width: 1440,
+      height: 900,
+    },
   },
   {
     id: "02",
-    title: "MIS-STAKE",
-    category: "Interactive Game",
+    title: "MIS-STAKE (miStake)",
+    category: "Interactive Web Game",
+    role: "Frontend Developer",
     description:
-      "An interactive browser-based game experience focused on responsive mechanics, feedback loops, and sharp visual UI.",
+      "An interactive 25-tile Mines-style web game pairing round staking controls with a live discount tracker across opened gems.",
+    features: [
+      "Interactive 5×5 Mines board",
+      "Round amount controls and discount-out flow",
+      "Live tracker for opened gems and discount rate",
+    ],
     technologies: ["React", "TypeScript", "JavaScript", "Game UI"],
     url: "https://mis-stake-omega.vercel.app/",
+    screenshot: {
+      src: "/images/projects/mis-stake.png",
+      alt: "miStake live screenshot showing the Mines Board, Start Round panel, and Discount Tracker",
+      label: "miStake",
+      caption:
+        "Live screenshot of miStake (mis-stake-omega.vercel.app) — interactive 25-tile board and discount tracker.",
+      width: 1440,
+      height: 900,
+    },
   },
   {
     id: "03",
     title: "Monty Hall",
     category: "Probability Simulation",
+    role: "Developer",
     description:
       "An interactive simulation illustrating conditional probability and decision-making based on the classic Monty Hall paradox.",
+    features: [
+      "Classic three-door probability scenario",
+      "Interactive switch vs. stay exploration",
+    ],
     technologies: ["JavaScript", "UI Logic", "Interactive"],
-    statusNote: "Repository project · deployment currently offline",
+    statusNote: "Repository project · legacy deployment offline (404)",
   },
 ];
 

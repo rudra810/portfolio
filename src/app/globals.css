@@ -103,15 +103,13 @@ body {
   );
 }
 
-/* Portrait editorial grading */
-.portrait-grade {
-  filter: grayscale(28%) contrast(1.06) brightness(0.94) saturate(0.86);
-  transition: filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+/* Portrait natural crisp rendering — preserves real facial features and colors */
+.portrait-photo {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.group:hover .portrait-grade {
-  filter: grayscale(6%) contrast(1.08) brightness(0.98) saturate(0.96);
+.group:hover .portrait-photo {
+  transform: scale(1.03);
 }
 
 /* Metallic CSS fallback orb for mobile / reduced-motion / no-WebGL */

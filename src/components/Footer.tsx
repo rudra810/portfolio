@@ -16,8 +16,8 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative z-20 w-full border-t border-ivory/10 bg-charcoal py-10 px-5 md:px-10 lg:px-14">
-      <div className="mx-auto flex max-w-[1440px] flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <footer className="relative z-20 w-full border-t border-ivory/10 bg-charcoal py-10 px-4 sm:px-6 md:px-10 lg:px-14">
+      <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1600px] flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex flex-col gap-1">
           <span className="font-display text-lg font-medium uppercase tracking-[-0.02em] text-ivory">
             {siteConfig.name}

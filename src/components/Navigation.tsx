@@ -77,7 +77,7 @@ export default function Navigation() {
             : "bg-transparent py-5 md:py-6"
         }`}
       >
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 md:px-10 lg:px-14">
+        <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between px-4 sm:px-6 md:px-10 lg:px-14">
           <a
             href="#hero"
             onClick={(e) => handleNavClick(e, "#hero")}

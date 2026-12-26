@@ -22,34 +22,39 @@ export default function About() {
       if (reducedMotion || !sectionRef.current) return;
 
       gsap.from(".about-reveal", {
-        y: 36,
+        y: 32,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.8,
         stagger: 0.08,
         ease: "power3.out",
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 75%",
+          start: "top 78%",
           once: true,
         },
       });
 
-      if (imgRef.current) {
-        gsap.fromTo(
-          imgRef.current,
-          { y: 28 },
-          {
-            y: -28,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.5,
-            },
-          }
-        );
-      }
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        if (imgRef.current) {
+          gsap.fromTo(
+            imgRef.current,
+            { y: 20 },
+            {
+              y: -20,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.5,
+              },
+            }
+          );
+        }
+      });
+
+      return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [reducedMotion] }
   );
@@ -58,16 +63,16 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative z-10 w-full border-t border-ivory/10 bg-charcoal py-24 md:py-36 overflow-x-clip"
+      className="relative z-10 w-full border-t border-ivory/10 bg-charcoal py-20 sm:py-24 md:py-32 lg:py-36 overflow-x-clip"
     >
-      <div className="mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
+      <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] px-4 sm:px-6 md:px-10 lg:px-14">
         {/* Section Header */}
-        <div className="mb-14 md:mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-ivory/10 pb-8">
+        <div className="mb-12 md:mb-20 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-ivory/10 pb-8">
           <div className="about-reveal flex flex-col gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">
+            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-sage">
               01 / About
             </span>
-            <h2 className="font-display text-[clamp(2.5rem,6vw,5.25rem)] font-semibold uppercase leading-[0.92] tracking-[-0.04em] text-ivory">
+            <h2 className="font-display text-[clamp(2.1rem,6vw,5.25rem)] font-semibold uppercase leading-[0.92] tracking-[-0.04em] text-ivory">
               Engineering{" "}
               <span className="font-serif italic font-normal lowercase text-sage tracking-[-0.01em]">
                 meets
@@ -75,38 +80,42 @@ export default function About() {
               entrepreneurship.
             </h2>
           </div>
-          <p className="about-reveal font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-muted md:text-right">
+          <p className="about-reveal font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-ivory-muted md:text-right">
             Product Thinking · Code · Business
           </p>
         </div>
 
         {/* Main Editorial Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Portrait Column */}
-          <div className="lg:col-span-5">
-            <div ref={imgRef} className="about-reveal">
+          {/* Portrait Column — intentionally framed to keep photo.png sharp */}
+          <div className="lg:col-span-4 flex flex-col items-start gap-6">
+            <div ref={imgRef} className="about-reveal w-full max-w-[260px] sm:max-w-[290px] lg:max-w-[310px]">
               <PortraitFrame
-                className="aspect-[4/5] w-full"
-                label="RUDRAPRATAP S. RATHORE"
+                label="RUDRAPRATAP"
                 sublabel="UPES · 2024–2028"
               />
-              <div className="mt-4 flex items-center justify-between border-t border-ivory/10 pt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory-muted">
-                <span>B.Tech CSE · Graphics &amp; Gaming</span>
-                <span className="text-sage">Dehradun</span>
-              </div>
+            </div>
+
+            <div className="about-reveal w-full max-w-[310px] border-t border-ivory/12 pt-5 flex flex-col gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-sage">
+                Quick Profile
+              </span>
+              <p className="text-sm font-light text-ivory/80 leading-relaxed">
+                Building software products, multi-tenant platforms, and cross-border ventures out of Dehradun, India.
+              </p>
             </div>
           </div>
 
           {/* Copy + Education + Roles Column */}
-          <div className="lg:col-span-7 flex flex-col gap-12">
+          <div className="lg:col-span-8 flex flex-col gap-10 md:gap-12">
             <div className="about-reveal flex flex-col gap-5">
               {aboutData.paragraphs.map((text, idx) => (
                 <p
                   key={idx}
                   className={
                     idx === 0
-                      ? "font-display text-2xl md:text-4xl font-medium leading-[1.18] tracking-[-0.025em] text-ivory"
-                      : "text-base md:text-lg font-light leading-relaxed text-ivory/80 max-w-2xl"
+                      ? "font-display text-xl sm:text-2xl md:text-4xl font-medium leading-[1.2] tracking-[-0.025em] text-ivory"
+                      : "text-sm sm:text-base md:text-lg font-light leading-relaxed text-ivory/80 max-w-2xl"
                   }
                 >
                   {text}
@@ -115,13 +124,13 @@ export default function About() {
             </div>
 
             {/* Education Block */}
-            <div className="about-reveal border-y border-ivory/12 py-8 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+            <div className="about-reveal border-y border-ivory/12 py-7 md:py-8 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-baseline">
               <span className="sm:col-span-3 font-mono text-[10px] uppercase tracking-[0.22em] text-sage">
                 Education
               </span>
               <div className="sm:col-span-9 flex flex-col gap-1.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-xl md:text-2xl font-medium text-ivory">
+                  <h3 className="font-display text-lg sm:text-xl md:text-2xl font-medium text-ivory">
                     {aboutData.education.institution}
                   </h3>
                   <span className="font-mono text-xs tracking-[0.16em] text-ivory-muted">
@@ -131,7 +140,7 @@ export default function About() {
                 <p className="text-sm md:text-base text-ivory/85">
                   {aboutData.education.degree} — {aboutData.education.specialization}
                 </p>
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ivory-muted">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-ivory-muted">
                   {aboutData.education.minor}
                 </p>
               </div>
@@ -139,7 +148,7 @@ export default function About() {
 
             {/* Experience Snapshot */}
             <div className="about-reveal flex flex-col gap-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-sage">
                   Roles &amp; Experience
                 </span>

@@ -61,13 +61,13 @@ export default function Contact() {
         className="pointer-events-none absolute left-1/2 bottom-[-20%] h-[560px] w-[560px] -translate-x-1/2 rounded-full ambient-sage opacity-55"
       />
 
-      <div className="relative mx-auto max-w-[1440px] px-5 md:px-10 lg:px-14">
-        <div className="mb-14 md:mb-20 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+      <div className="relative mx-auto max-w-[1440px] 2xl:max-w-[1600px] px-4 sm:px-6 md:px-10 lg:px-14">
+        <div className="mb-12 md:mb-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8 md:gap-10">
           <div className="contact-reveal flex flex-col gap-4 max-w-4xl">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-sage">
+            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-sage">
               07 / Contact
             </span>
-            <h2 className="font-display text-[clamp(3rem,8.5vw,7.4rem)] font-semibold uppercase leading-[0.88] tracking-[-0.045em] text-ivory">
+            <h2 className="font-display text-[clamp(2.25rem,8.5vw,7.4rem)] font-semibold uppercase leading-[0.89] tracking-[-0.045em] text-ivory">
               Have an idea?
               <br />
               <span className="font-serif italic font-normal lowercase text-sage tracking-[-0.015em]">
